@@ -1,3 +1,4 @@
+// === MATRIX SNAKE ===
 
 //board
 var blockSize = 25;
@@ -25,24 +26,46 @@ window.onload = function() {
     board = document.getElementById("board");
     board.height = rows * blockSize;
     board.width = cols * blockSize;
-    context = board.getContext("2d"); //used for drawing on the board
+    context = board.getContext("2d");
 
     placeFood();
     document.addEventListener("keyup", changeDirection);
-    //update();
-    setInterval(update, 1000/10); //100 milliseconds
+    setInterval(update, 1000/10);
 }
 
 function update() {
-    if (gameOver) {
-        return;
+    if (gameOver) return;
+
+    // === MATRIX BACKGROUND ===
+    let gradient = context.createLinearGradient(0, 0, 0, board.height);
+    gradient.addColorStop(0, "#000000");
+    gradient.addColorStop(1, "#001900");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, board.width, board.height);
+
+    // faint grid (Matrix rain vibe)
+    context.strokeStyle = "rgba(0,255,65,0.08)";
+    for (let i = 0; i < cols; i++) {
+        context.beginPath();
+        context.moveTo(i * blockSize, 0);
+        context.lineTo(i * blockSize, board.height);
+        context.stroke();
+    }
+    for (let j = 0; j < rows; j++) {
+        context.beginPath();
+        context.moveTo(0, j * blockSize);
+        context.lineTo(board.width, j * blockSize);
+        context.stroke();
     }
 
-    context.fillStyle = "black";
-    context.fillRect(0, 0, board.width, board.height); //x, y, width, height
+    // === FOOD ===
+    context.fillStyle = "#00ff41";
+    context.shadowColor = "#00ff41";
+    context.shadowBlur = 15;
+    context.fillRect(foodX, foodY, blockSize, blockSize);
 
-    context.fillStyle = "red";
-    context.fillRect(foodX, foodY, blockSize, blockSize); //x, y, width, height 
+    // reset shadow for snake
+    context.shadowBlur = 0;
 
     if (snakeX == foodX && snakeY == foodY) {
         snakeBody.push([foodX, foodY]);
@@ -59,48 +82,50 @@ function update() {
     snakeX += velocityX * blockSize;
     snakeY += velocityY * blockSize;
 
-    context.fillStyle = "lime";
-    context.fillRect(snakeX, snakeY, blockSize, blockSize); //x, y, width, height
+    // === SNAKE HEAD ===
+    context.fillStyle = "#00ff41";
+    context.shadowColor = "#00ff41";
+    context.shadowBlur = 20;
+    context.fillRect(snakeX, snakeY, blockSize, blockSize);
+
+    // === SNAKE BODY ===
     for (let i = 0; i < snakeBody.length; i++) {
-        context.fillRect(snakeBody[i][0], snakeBody[i][1], blockSize, blockSize); //x, y, width, height
+        context.fillRect(snakeBody[i][0], snakeBody[i][1], blockSize, blockSize);
     }
 
-    //game over conditions
-    if (snakeX < 0 || snakeX >= cols * blockSize || snakeY < 0 || snakeY >= rows * blockSize) {
+    // === GAME OVER ===
+    if (
+        snakeX < 0 || snakeX >= cols * blockSize ||
+        snakeY < 0 || snakeY >= rows * blockSize
+    ) {
         gameOver = true;
-        alert("Game Over");
+        alert("GAME OVER — Wake up, Neo.");
     }
 
     for (let i = 0; i < snakeBody.length; i++) {
         if (snakeX == snakeBody[i][0] && snakeY == snakeBody[i][1]) {
             gameOver = true;
-            alert("Game Over");
+            alert("GAME OVER — The Matrix has you.");
         }
     }
 }
 
 function changeDirection(e) {
     if (e.code == "ArrowUp" && velocityY != 1) {
-        velocityX = 0;
-        velocityY = -1;
+        velocityX = 0; velocityY = -1;
     }
     else if (e.code == "ArrowDown" && velocityY != -1) {
-        velocityX = 0;
-        velocityY = 1;
+        velocityX = 0; velocityY = 1;
     }
     else if (e.code == "ArrowLeft" && velocityX != 1) {
-        velocityX = -1;
-        velocityY = 0;
+        velocityX = -1; velocityY = 0;
     }
     else if (e.code == "ArrowRight" && velocityX != -1) {
-        velocityX = 1;
-        velocityY = 0;
+        velocityX = 1; velocityY = 0;
     }
 }
 
-
 function placeFood() {
-    //0-1) *cols -> (0-19.9999) -> (0-19) * 25
     foodX = Math.floor(Math.random() * cols) * blockSize;
     foodY = Math.floor(Math.random() * rows) * blockSize;
 }
